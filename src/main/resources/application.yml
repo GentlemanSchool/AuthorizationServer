@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: Authorization-Server
+  messages:
+    basename: messages
+    encoding: UTF-8
+  profiles:
+    active: dev
+  config:
+    import: application-prod.yml
+  security:
+    oauth2:
+      client:
+        registration:
+          authorization-server:
+            client-id: authorization-server
+            client-secret: secret
+            authorization-grant-type: client_credentials
+            scope: openid
+        provider:
+          authorization-server:
+            token-uri: http://localhost:9000/oauth2/token
+
+server:
+  port: 9000
+
+resilience4j:
+  ratelimiter:
+    instances:
+      authController:
+        limit-for-period: 30
+        limit-refresh-period: 1
+  circuitbreaker:
+    instances:
+      userClient:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 120s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        ignore-exceptions:
+          - ru.gentleman.common.exception.NotFoundException
+          - ru.gentleman.common.exception.ValidationException
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+axon:
+  axonserver:
+    servers: localhost:8124
+  update-check:
+    disabled: true

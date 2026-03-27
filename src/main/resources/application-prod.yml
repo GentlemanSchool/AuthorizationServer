@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: Authorization-Server
+  config:
+    activate:
+      on-profile: prod
+  messages:
+    basename: messages
+    encoding: UTF-8
+  security:
+    oauth2:
+      client:
+        registration:
+          authorization-server:
+            client-id:
+            client-secret:
+            authorization-grant-type: client_credentials
+            scope: user.read,user.write
+        provider:
+          authorization-server:
+            token-uri: http://auth-server:9000/oauth2/token
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+axon:
+  eventhandling:
+    processors:
+      authorization-group:
+        mode: pooled
+  axonserver:
+    servers: localhost:8124
